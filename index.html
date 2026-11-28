@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>抽抽樂</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap">
+<style>
+:root{--bg:#eef1f8;--ink:#1b2340;--mute:#5b6485;--panel:#ffffff;--line:#d3d9ea;--red:#e4413a;--red2:#cf322c;--gold:#ffd23f;--btn:#1b2340;--btnink:#ffffff;--err:#b3261e;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101830;--ink:#eef1ff;--mute:#9aa4c8;--panel:#1a2444;--line:#2c3860;--btn:#ffd23f;--btnink:#1b2340;--err:#ff8a80}}
+:root[data-theme="dark"]{--bg:#101830;--ink:#eef1ff;--mute:#9aa4c8;--panel:#1a2444;--line:#2c3860;--btn:#ffd23f;--btnink:#1b2340;--err:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:500;line-height:1.6}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(40px,8vw,64px);font-weight:900;margin:0 0 4px;letter-spacing:.08em;line-height:1.1}
+.sub{margin:0 0 24px;color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+h2{font-size:18px;font-weight:900;margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.field{margin-bottom:18px}
+.field input{width:140px}
+.row{display:grid;grid-template-columns:1fr 90px 40px;gap:8px;margin-bottom:8px}
+.row input{width:100%}
+.x{border:1px solid var(--line);background:none;color:var(--mute);border-radius:8px;cursor:pointer;font:inherit}
+.btn{font:inherit;font-weight:900;border:0;border-radius:10px;padding:11px 20px;background:var(--btn);color:var(--btnink);cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+#sum{margin:10px 0 0;font-size:14px;color:var(--mute)}
+#sum.bad{color:var(--err)}
+.hidden{display:none!important}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+#last{font-weight:900;font-size:18px;min-height:1.6em}
+.layout{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:820px){.layout{grid-template-columns:1fr 240px;align-items:start}}
+#board{list-style:none;margin:0;padding:0}
+#board li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}
+#board li:last-child{border:0}
+#board li.zero{color:var(--mute);text-decoration:line-through}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 14px;padding:6px}
+.ticket{position:relative;aspect-ratio:8/5;border:0;padding:0;background:none;cursor:pointer;font:inherit;filter:drop-shadow(0 3px 4px rgba(0,0,0,.28))}
+
+.ticket.open{pointer-events:none;z-index:2}
+
+.prize{position:absolute;inset:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;background:var(--panel);border:2px dashed var(--line);color:var(--mute);font-size:14px;word-break:break-all}
+.prize.win{background:var(--gold);color:#3a2300;border:2px solid #e0a800;font-weight:900;font-size:clamp(15px,2.2vw,20px);animation:pop .45s ease-out}
+.prize small{font-size:12px;font-weight:500;opacity:.8}
+@keyframes pop{from{transform:scale(.8)}to{transform:scale(1)}}
+.stk{position:absolute;inset:6px;border-radius:6px;overflow:hidden;pointer-events:none}
+.stk>div{position:absolute;inset:0}
+.front{display:flex;align-items:center;justify-content:space-between;padding:0 7%;background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 40%),repeating-linear-gradient(135deg,var(--red) 0 9px,var(--red2) 9px 18px);box-shadow:inset 0 0 0 3px var(--gold);color:var(--gold);font-weight:900;font-size:26px}
+.flap{background:linear-gradient(90deg,#c3c7d2,#fbfbfd 35%,#e3e6ec);clip-path:polygon(0 0,0 0,0 0)}
+.shd{background:linear-gradient(90deg,rgba(0,0,0,.4),transparent);clip-path:polygon(0 0,0 0,0 0)}
+.front span{font-size:12px;color:#fff;font-weight:500}
+
+
+
+
+
+
+@keyframes fadeOut{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.cover,.prize.win{transition:opacity .2s;animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>抽抽樂</h1>
+  <p class="sub">設定張數和獎項，開始後點選紙張撕開看結果。</p>
+
+  <section id="setup" class="panel">
+    <div class="field">
+      <label for="total">抽數（紙張張數）</label>
+      <input id="total" type="number" min="1" max="500" value="20">
+    </div>
+    <h2>獎項與數量</h2>
+    <div id="rows"></div>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="add">新增獎項</button>
+    </div>
+    <div class="field" style="margin-top:18px">
+      <label for="blank">沒中獎的紙張顯示</label>
+      <input id="blank" type="text" value="銘謝惠顧" maxlength="20">
+    </div>
+    <p id="sum" role="status"></p>
+    <div class="actions"><button type="button" class="btn" id="start">開始抽獎</button></div>
+  </section>
+
+  <section id="play" class="hidden">
+    <div class="bar">
+      <div id="last" aria-live="polite">選一張紙撕開吧！</div>
+      <div class="actions" style="margin:0">
+        <button type="button" class="btn ghost" id="all">全部撕開</button>
+        <button type="button" class="btn ghost" id="again">重新設定</button>
+      </div>
+    </div>
+    <div class="layout">
+      <div id="grid" class="panel"></div>
+      <aside class="panel">
+        <h2>剩餘獎項</h2>
+        <ul id="board"></ul>
+        <p id="left" style="margin:12px 0 0;color:var(--mute);font-size:14px"></p>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let prizes=[],slots=[],opened=[],counts=[],blankName='',blankLeft=0;
+const stickerHTML=i=>`<div class="stk" aria-hidden="true"><div class="front"><b>${i+1}</b><span>從左往右撕開</span></div><div class="shd"></div><div class="flap"></div></div>`;
+function setPeel(b,p){
+  const [f,s,l]=b.querySelectorAll('.stk>div');if(!f)return;
+  const q=-10+p*1.2,xt=q+8,xb=q-8,fw=Math.max(0,Math.min(q,20,(112-q)*1.5)),sh=fw>0?9:0;
+  const poly=(a,c,d,e)=>`polygon(${a}% 0,${c}% 0,${d}% 100%,${e}% 100%)`;
+  f.style.clipPath=poly(xt,101,101,xb);
+  l.style.clipPath=poly(xt,xt+fw,xb+fw,xb);
+  s.style.clipPath=poly(xt+fw,xt+fw+sh,xb+fw+sh,xb+fw);
+}
+function peel(b,from){
+  const st=b.querySelector('.stk');if(!st)return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){st.remove();return}
+  const t0=performance.now(),D=950;
+  (function f(t){const k=Math.min(1,(t-t0)/D),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;setPeel(b,from+(100-from)*e);if(k<1)requestAnimationFrame(f);else st.remove()})(t0);
+}
+
+
+function addRow(name='',qty=1){
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<input class="pn" type="text" placeholder="獎項名稱" aria-label="獎項名稱" maxlength="20" value="${esc(name)}"><input class="pq" type="number" min="1" max="500" aria-label="數量" value="${qty}"><button type="button" class="x" aria-label="刪除獎項">✕</button>`;
+  r.querySelector('.x').onclick=()=>{r.remove();sum()};
+  r.querySelectorAll('input').forEach(i=>i.oninput=sum);
+  $('#rows').append(r);
+}
+function readPrizes(){
+  return [...document.querySelectorAll('#rows .row')].map((r,i)=>({
+    name:r.querySelector('.pn').value.trim()||('獎項'+(i+1)),
+    qty:Math.max(0,parseInt(r.querySelector('.pq').value)||0)
+  })).filter(p=>p.qty>0);
+}
+function sum(){
+  const total=parseInt($('#total').value)||0, used=readPrizes().reduce((a,p)=>a+p.qty,0);
+  const el=$('#sum'), ok=total>=1&&total<=500&&used<=total&&used>0;
+  el.classList.toggle('bad',!ok);
+  if(total<1||total>500) el.textContent='抽數請設定在 1 到 500 之間。';
+  else if(used===0) el.textContent='請至少設定一個獎項，數量大於 0。';
+  else if(used>total) el.textContent=`獎項共 ${used} 個，超過抽數 ${total}。請減少獎項數量或增加抽數。`;
+  else el.textContent=`${total} 張紙中，有 ${used} 張有獎，${total-used} 張沒中獎。`;
+  $('#start').disabled=!ok;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function start(){
+  const total=parseInt($('#total').value);
+  prizes=readPrizes();
+  blankName=$('#blank').value.trim()||'銘謝惠顧';
+  slots=[];
+  prizes.forEach((p,i)=>{for(let k=0;k<p.qty;k++)slots.push(i)});
+  while(slots.length<total)slots.push(-1);
+  shuffle(slots);
+  opened=slots.map(()=>false);
+  counts=prizes.map(p=>p.qty);
+  blankLeft=total-prizes.reduce((a,p)=>a+p.qty,0);
+  const g=$('#grid');g.innerHTML='';
+  slots.forEach((_,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='ticket';b.setAttribute('aria-label','第 '+(i+1)+' 張，點選撕開');
+    b.innerHTML=`<div class="prize"></div>`+stickerHTML(i);b.onpointerenter=()=>{if(!opened[i])setPeel(b,7)};b.onpointerleave=()=>{if(!opened[i])setPeel(b,0)};setPeel(b,0);
+    b.onclick=()=>reveal(i,b);
+    g.append(b);
+  });
+  $('#last').textContent='選一張紙撕開吧！';
+  $('#setup').classList.add('hidden');$('#play').classList.remove('hidden');
+  board();window.scrollTo({top:0});
+}
+function reveal(i,b){
+  if(opened[i])return;
+  opened[i]=true;
+  const k=slots[i],p=b.querySelector('.prize');
+  if(k>=0){counts[k]--;p.className='prize win';p.innerHTML=`<small>第 ${i+1} 張</small>${esc(prizes[k].name)}`;$('#last').textContent=`第 ${i+1} 張：恭喜獲得「${prizes[k].name}」！`}
+  else{blankLeft--;p.innerHTML=`<small>第 ${i+1} 張</small>${esc(blankName)}`;$('#last').textContent=`第 ${i+1} 張：${blankName}`}
+  b.classList.add('open');peel(b,b.matches(':hover')?7:0);b.setAttribute('aria-label','第 '+(i+1)+' 張，已撕開');
+  board();
+}
+function board(){
+  const rows=prizes.map((p,i)=>`<li class="${counts[i]?'':'zero'}"><span>${esc(p.name)}</span><span>${counts[i]} / ${p.qty}</span></li>`);
+  if(blankLeft>0||slots.includes(-1))rows.push(`<li class="${blankLeft?'':'zero'}"><span>${esc(blankName)}</span><span>${blankLeft}</span></li>`);
+  $('#board').innerHTML=rows.join('');
+  const left=opened.filter(o=>!o).length;
+  $('#left').textContent=left?`還有 ${left} 張沒撕開。`:'全部都撕開了！';
+  $('#all').disabled=!left;
+}
+$('#add').onclick=()=>{addRow('',1);sum();document.querySelector('#rows .row:last-child .pn').focus()};
+$('#total').oninput=sum;
+$('#start').onclick=start;
+$('#again').onclick=()=>{$('#play').classList.add('hidden');$('#setup').classList.remove('hidden')};
+$('#all').onclick=()=>{
+  const bs=[...document.querySelectorAll('.ticket')];let d=0;
+  bs.forEach((b,i)=>{if(!opened[i]){setTimeout(()=>reveal(i,b),d);d+=70}});
+};
+addRow('一獎',1);addRow('二獎',2);addRow('三獎',5);sum();
+</script>
+</body>
+</html>
